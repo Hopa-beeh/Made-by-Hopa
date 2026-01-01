@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Hopa</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+<style>
+    * {
+        box-sizing: border-box;
+        font-family: Arial, sans-serif;
+    }
+
+    body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: #eee;
+    }
+
+    .card {
+        width: 900px;
+        max-width: 95%;
+        height: 450px;
+        display: flex;
+        justify-content: center;
+        position: relative;
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, .35);
+    }
+
+    .diagonal {
+        position: absolute;
+        width: 120%;
+        height: 100%;
+        background: #d4af37;
+        top: 0;
+        left: -10%;
+        transform: skewX(-12deg);
+        transition: 0.8s ease;
+        z-index: 1;
+    }
+
+    .card.signup-active .diagonal {
+        transform: skewX(-12deg) translateX(70%);
+    }
+
+    .left {
+        width: 50%;
+        padding: 40px;
+        position: relative;
+        z-index: 2;
+    }
+
+    .right {
+        width: 50%;
+        background: #2b2b2b;
+        color: #fff;
+        padding: 40px;
+        display: flex;
+        align-items: center;
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .come span {
+        display: inline-block;
+        opacity: 0;
+        transform: translateY(-50px);
+        color: #d4af37;
+    }
+
+    .come.play span {
+        animation: comeAnim 0.9s ease forwards;
+    }
+
+    .come.play span:nth-child(1) { animation-delay: 0s; }
+    .come.play span:nth-child(2) { animation-delay: 1s; }
+    .come.play span:nth-child(3) { animation-delay: 2s; }
+    .come.play span:nth-child(4) { animation-delay: 3s; }
+
+    @keyframes comeAnim {
+        0%   { opacity: 0; transform: translateY(-50px); }
+        40%  { opacity: 1; transform: translateY(0); }
+        60%  { transform: translateY(-15px); }
+        80%  { transform: translateY(0); }
+        100% { opacity: 1; transform: translateY(0); }
+    }
+
+    .right h3 {
+        text-align: center;
+        font-size: 25px;
+    }
+    .right p {
+        text-align: center;
+    }
+
+    .form {
+        position: absolute;
+        width: 320px;
+        opacity: 0;
+        transform: translateY(20px);
+        transition: .4s;
+        pointer-events: none;
+    }
+
+    .form.active {
+        opacity: 1;
+        transform: translateY(0);
+        pointer-events: auto;
+    }
+
+    input {
+        width: 100%;
+        padding: 10px 5px;
+        margin: 10px;
+        background: none;
+        border: none;
+        border-bottom: 2px solid black;
+        color: #fff;
+        outline: none;
+    }
+
+    .signup input {
+        opacity: 0;
+        transform: translateY(-40px);
+    }
+
+    .signup.active.show input {
+        animation: signupDrop 2.45s ease forwards;
+    }
+
+    .signup.active.show input:nth-of-type(1) { animation-delay: 0.1s; }
+    .signup.active.show input:nth-of-type(2) { animation-delay: 0.25s; }
+    .signup.active.show input:nth-of-type(3) { animation-delay: 0.4s; }
+
+    @keyframes signupDrop {
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .btn {
+        color: rgb(241, 241, 241);
+        position: relative;
+        width: 55%;
+        height: 45px;
+        background: transparent;
+        border-radius: 30px;
+        cursor: pointer;
+        font-size: 16px;
+        font-weight: 600;
+        border: 2px solid #fdf04c;
+        overflow: hidden;
+        z-index: 1;
+    }
+
+    .btn::before {
+        content: '';
+        position: absolute;
+        height: 300%;
+        width: 100%;
+        background: linear-gradient(#2a323f, #fdf04c, #2a323f, #fdf04c);
+        top: -100%;
+        left: 0;
+        z-index: -1;
+        transition: .5s;
+    }
+
+    .btn:hover::before {
+        top: 0;
+    }
+
+    .switch span {
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+    .social {
+        margin-top: 20px;
+    }
+
+    .social i {
+        margin-right: 15px;
+        font-size: 20px;
+        cursor: pointer;
+        transition: .3s;
+    }
+
+    .social i:hover {
+        transform: scale(1.2);
+        color: #000;
+    }
+
+    .text {
+        opacity: 0;
+        transform: translateX(20px);
+        transition: .4s;
+    }
+
+    .text.active {
+        opacity: 1;
+        transform: translateX(0);
+    }
+
+    @media (max-width: 768px) {
+        .card {
+            flex-direction: column;
+            height: auto;
+        }
+        .left, .right {
+            width: 100%;
+        }
+        .diagonal {
+            display: none;
+        }
+        .form {
+            position: relative;
+        }
+    }
+</style>
+</head>
+
+<body>
+
+    <div class="card" id="card">
+
+        <div class="diagonal"></div>
+
+        <div class="left">
+            <div class="form login active">
+                <h2>Login</h2>
+                <input type="email" placeholder="Email">
+                <input type="password" placeholder="Password">
+                <button onclick="location.reload()" class="btn">Login</button>
+
+                <p class="switch" style="margin-top: 10px; font-size: 13px; font-weight: normal; cursor:pointer; opacity: 0.8;" onclick="openReset()">
+                    Forgot your password?
+                </p>
+
+                <p class="switch">
+                    Don’t have an account?
+                    <span id="goSignup">Sign up</span>
+                </p>
+
+                <div class="social">
+                    <i class="fab fa-facebook-f"></i>
+                    <i class="fab fa-twitter"></i>
+                    <i class="fab fa-telegram"></i>
+                </div>
+            </div>
+
+            <div class="form signup">
+                <h2>Sign Up</h2>
+                <input type="text" placeholder="Username">
+                <input type="email" placeholder="Email">
+                <input type="password" placeholder="Password">
+                <button class="btn" onclick="location.reload()">Create Account</button>
+
+                <p class="switch">
+                    Already have an account?
+                    <span id="goLogin">Login</span>
+                </p>
+
+                <div class="social">
+                    <i class="fab fa-facebook-f"></i>
+                    <i class="fab fa-twitter"></i>
+                    <i class="fab fa-telegram"></i>
+                </div>
+            </div>
+
+            <div class="form reset-password">
+                <h2>Reset Password</h2>
+                <input type="password" id="newPass" placeholder="New Password">
+                <input type="password" id="confirmPass" placeholder="Confirm Password">
+                <button class="btn" onclick="resetDone()">Reset</button>
+
+                <p class="switch">
+                    Remember your password?
+                    <span onclick="backLogin()">Login</span>
+                </p>
+
+                <div class="social">
+                    <i class="fab fa-facebook-f"></i>
+                    <i class="fab fa-twitter"></i>
+                    <i class="fab fa-telegram"></i>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="right">
+            <div class="text login-text active">
+                <h3>
+                    Wel
+                    <span class="come" id="come">
+                        <span>c</span>
+                        <span>o</span>
+                        <span>m</span>
+                        <span>e</span>
+                    </span>
+                    <br>Back
+                </h3>
+                <p>Sign in to continue and access your personalized dashboard</p>
+            </div>
+
+            <div class="text signup-text">
+                <h3>Create Account</h3>
+                <p>Sign up now and start your journey with us</p>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const card = document.getElementById("card");
+
+        const loginForm = document.querySelector(".login");
+        const signupForm = document.querySelector(".signup");
+        const resetForm = document.querySelector(".reset-password"); 
+
+        const loginText = document.querySelector(".login-text");
+        const signupText = document.querySelector(".signup-text");
+
+        const goSignup = document.getElementById("goSignup");
+        goSignup.onclick = () => {
+            card.classList.add("signup-active");
+            loginForm.classList.remove("active");
+            signupForm.classList.add("active");
+            resetForm.classList.remove("active"); 
+            loginText.classList.remove("active");
+            signupText.classList.add("active");
+            
+            signupForm.classList.remove("show");
+            void signupForm.offsetHeight; 
+            signupForm.classList.add("show");
+        };
+
+        const goLogin = document.getElementById("goLogin");
+        goLogin.onclick = backLogin;
+
+        function backLogin() {
+            card.classList.remove("signup-active");
+            signupForm.classList.remove("active");
+            resetForm.classList.remove("active");
+            loginForm.classList.add("active");
+            signupText.classList.remove("active");
+            loginText.classList.add("active");
+        }
+
+        function openReset() {
+            loginForm.classList.remove("active");
+            signupForm.classList.remove("active");
+            resetForm.classList.add("active");
+        }
+
+        function resetDone() {
+            const p1 = document.getElementById("newPass").value;
+            const p2 = document.getElementById("confirmPass").value;
+
+            if (!p1 || !p2) {
+                alert("Please fill all fields");
+                return;
+            }
+            if (p1 !== p2) {
+                alert("Passwords do not match");
+                return;
+            }
+            alert("Password changed successfully");
+            document.getElementById("newPass").value = "";
+            document.getElementById("confirmPass").value = "";
+            backLogin();
+        }
+
+        const comeWord = document.getElementById("come");
+        window.addEventListener("load", () => {
+            comeWord.classList.remove("play");
+            void comeWord.offsetWidth; 
+            comeWord.classList.add("play"); 
+        });
+
+    </script>
+
+</body>
+</html>
